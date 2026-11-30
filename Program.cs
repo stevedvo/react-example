@@ -23,4 +23,11 @@ app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
 
+app.MapGet("/api/power", () => new
+{
+    loadWatts = 850,
+    solarWatts = 500,
+    batteryWatts = 200,
+});
+
 app.Run();

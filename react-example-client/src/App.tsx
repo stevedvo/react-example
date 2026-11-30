@@ -46,6 +46,32 @@ export default function App()
         { id: 'battery', label: 'Battery discharge', watts: batteryWatts },
     ];
 
+    const [loadError, setLoadError] = useState<string | null>(null);
+
+    async function loadSampleReadings()
+    {
+        setLoadError(null);
+
+        try
+        {
+            const response = await fetch('/api/power');
+
+            if (!response.ok)
+            {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const snapshot = await response.json();
+            setWatts(snapshot.loadWatts);
+            setSolarWatts(snapshot.solarWatts);
+            setBatteryWatts(snapshot.batteryWatts);
+        }
+        catch
+        {
+            setLoadError('Could not load the sample readings.');
+        }
+    }
+
     return (
         <main>
             <h1>Power monitor</h1>
@@ -62,6 +88,8 @@ export default function App()
 
             <button onClick={() => setWatts(previous => previous + 100)}>Add 100 W</button>
             <button onClick={() => setWatts(0)}>Reset</button>
+            <button onClick={loadSampleReadings}>Load sample readings</button>
+            {loadError && <p role="alert">{loadError}</p>}
             <br />
         </main>
     );
