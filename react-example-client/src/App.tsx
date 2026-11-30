@@ -47,10 +47,12 @@ export default function App()
     ];
 
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
     async function loadSampleReadings()
     {
         setLoadError(null);
+        setIsLoading(true);
 
         try
         {
@@ -70,6 +72,10 @@ export default function App()
         {
             setLoadError('Could not load the sample readings.');
         }
+        finally
+        {
+            setIsLoading(false);
+        }
     }
 
     return (
@@ -88,7 +94,9 @@ export default function App()
 
             <button onClick={() => setWatts(previous => previous + 100)}>Add 100 W</button>
             <button onClick={() => setWatts(0)}>Reset</button>
-            <button onClick={loadSampleReadings}>Load sample readings</button>
+            <button onClick={loadSampleReadings} disabled={isLoading}>
+                {isLoading ? 'Loading...' : 'Load sample readings'}
+            </button>
             {loadError && <p role="alert">{loadError}</p>}
             <br />
         </main>
