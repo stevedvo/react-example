@@ -15,15 +15,15 @@ export default function App()
 {
     const [watts, setWatts] = useState(0);
 
-    const solarWatts = 450;
+    const [solarWatts, setSolarWatts] = useState(450);
     const batteryWatts = 200;
     const gridWatts = watts - solarWatts - batteryWatts;
-    const importExport = gridWatts > 0 ? 'Importing' : 'Exporting';
+    const importExport = gridWatts > 0 ? 'Importing' : gridWatts < 0 ? 'Exporting' : 'Balanced';
 
     const readings =
     [
         { id: 'load', label: 'Current load', watts },
-        { id: 'solar', label: 'Solar generation', watts: 450 },
+        { id: 'solar', label: 'Solar generation', watts: solarWatts },
         { id: 'battery', label: 'Battery discharge', watts: 200 },
     ];
 
@@ -34,6 +34,9 @@ export default function App()
             (
                 <PowerReading key={reading.id} label={reading.label} watts={reading.watts} />
             ))}
+
+            <label htmlFor="solar-watts">Adjust solar generation</label>
+            <input id="solar-watts" type="range" min={0} max={1000} step={50} value={solarWatts} onChange={event => setSolarWatts(event.currentTarget.valueAsNumber)} />
 
             <p>Grid power: {gridWatts} W</p>
             <p>{importExport} {Math.abs(gridWatts)} W</p>
