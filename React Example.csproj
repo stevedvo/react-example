@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>React_Example</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);react-example-client/**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>
