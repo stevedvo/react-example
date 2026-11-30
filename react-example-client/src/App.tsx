@@ -15,6 +15,11 @@ export default function App()
 {
     const [watts, setWatts] = useState(0);
 
+    const solarWatts = 450;
+    const batteryWatts = 200;
+    const gridWatts = watts - solarWatts - batteryWatts;
+    const importExport = gridWatts > 0 ? 'Importing' : 'Exporting';
+
     const readings =
     [
         { id: 'load', label: 'Current load', watts },
@@ -29,12 +34,12 @@ export default function App()
             (
                 <PowerReading key={reading.id} label={reading.label} watts={reading.watts} />
             ))}
-            <button onClick={() => setWatts(previous => previous + 100)}>
-                Add 100 W
-            </button>
-            <button onClick={() => setWatts(0)}>
-                Reset
-            </button>
+
+            <p>Grid power: {gridWatts} W</p>
+            <p>{importExport} {Math.abs(gridWatts)} W</p>
+
+            <button onClick={() => setWatts(previous => previous + 100)}>Add 100 W</button>
+            <button onClick={() => setWatts(0)}>Reset</button>
             <br />
         </main>
     );
