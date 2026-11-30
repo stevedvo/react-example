@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 type PowerReadingProps =
 {
-    label: string
-    watts: number
+    label: string;
+    watts: number;
 }
 
 function PowerReading({ label, watts }: PowerReadingProps)
@@ -11,12 +11,31 @@ function PowerReading({ label, watts }: PowerReadingProps)
     return <p>{label}: {watts} W</p>;
 }
 
+type PowerSliderProps =
+{
+    id: string;
+    label: string;
+    watts: number;
+    onWattsChange: (watts: number) => void;
+};
+
+function PowerSlider({ id, label, watts, onWattsChange }: PowerSliderProps)
+{
+    return (
+        <div>
+            <label htmlFor={id}>{label}</label>
+            <input id={id} type="range" min={0} max={1000} step={50} value={watts} onChange={event => onWattsChange(event.currentTarget.valueAsNumber)}
+            />
+        </div>
+    );
+}
+
 export default function App()
 {
     const [watts, setWatts] = useState(0);
 
     const [solarWatts, setSolarWatts] = useState(450);
-    const batteryWatts = 200;
+    const [batteryWatts, setBatteryWatts] = useState(200);
     const gridWatts = watts - solarWatts - batteryWatts;
     const importExport = gridWatts > 0 ? 'Importing' : gridWatts < 0 ? 'Exporting' : 'Balanced';
 
@@ -24,7 +43,7 @@ export default function App()
     [
         { id: 'load', label: 'Current load', watts },
         { id: 'solar', label: 'Solar generation', watts: solarWatts },
-        { id: 'battery', label: 'Battery discharge', watts: 200 },
+        { id: 'battery', label: 'Battery discharge', watts: batteryWatts },
     ];
 
     return (
@@ -35,8 +54,8 @@ export default function App()
                 <PowerReading key={reading.id} label={reading.label} watts={reading.watts} />
             ))}
 
-            <label htmlFor="solar-watts">Adjust solar generation</label>
-            <input id="solar-watts" type="range" min={0} max={1000} step={50} value={solarWatts} onChange={event => setSolarWatts(event.currentTarget.valueAsNumber)} />
+            <PowerSlider id="battery-watts" label="Adjust battery discharge" watts={batteryWatts} onWattsChange={setBatteryWatts} />
+            <PowerSlider id="solar-watts" label="Adjust solar generation" watts={solarWatts} onWattsChange={setSolarWatts} />
 
             <p>Grid power: {gridWatts} W</p>
             <p>{importExport} {Math.abs(gridWatts)} W</p>
