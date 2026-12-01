@@ -3,6 +3,13 @@ import { PowerReading } from './PowerReading';
 import { PowerSlider } from './PowerSlider';
 import { useSimulatedLoad } from './useSimulatedLoad';
 
+type SavedReading =
+{
+    id: string;
+    loadWatts: number;
+    gridWatts: number;
+};
+
 export default function App()
 {
     const { watts, setWatts, isSimulating, toggleSimulation } = useSimulatedLoad(0);
@@ -55,6 +62,25 @@ export default function App()
         document.title = `${gridWatts == 0 ? `${importExport}` : `${importExport} ${Math.abs(gridWatts)} W`} | Power monitor`;
     }, [gridWatts, importExport]);
 
+    const [savedReadings, setSavedReadings] = useState<SavedReading[]>([]);
+
+    function saveReading()
+    {
+        const reading =
+        {
+            id: crypto.randomUUID(),
+            loadWatts: watts,
+            gridWatts,
+        };
+
+        setSavedReadings(previous => [...previous, reading]);
+    }
+
+    function removeReading(id: string)
+    {
+        setSavedReadings(previous => previous.filter(reading => reading.id !== id));
+    }
+
     return (
         <main>
             <h1>Power monitor</h1>
@@ -74,7 +100,16 @@ export default function App()
             <button onClick={toggleSimulation}>{isSimulating ? 'Stop simulation' : 'Start simulation'}</button>
             <button onClick={loadSampleReadings} disabled={isLoading}>{isLoading ? 'Loading...' : 'Load sample readings'}</button>
             {loadError && <p role="alert">{loadError}</p>}
+
             <br />
+
+            <button onClick={saveReading}>Save reading</button>
+
+            <ul>
+                {savedReadings.map(reading => (
+                    <li id={reading.id} key={reading.id}>Load {reading.loadWatts} W, grid {reading.gridWatts} W<button onClick={() => removeReading(reading.id)}>Remove</button></li>
+                ))}
+            </ul>
         </main>
     );
 }
