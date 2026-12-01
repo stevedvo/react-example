@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PowerReading } from './PowerReading';
 import { PowerSlider } from './PowerSlider';
 
@@ -49,6 +49,11 @@ export default function App()
             setIsLoading(false);
         }
     }
+
+    useEffect(() =>
+    {
+        document.title = `${gridWatts == 0 ? `${importExport}` : `${importExport} ${Math.abs(gridWatts)} W`} | Power monitor`;
+    }, [gridWatts, importExport]);
 
     return (
         <main>
