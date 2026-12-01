@@ -55,6 +55,23 @@ export default function App()
         document.title = `${gridWatts == 0 ? `${importExport}` : `${importExport} ${Math.abs(gridWatts)} W`} | Power monitor`;
     }, [gridWatts, importExport]);
 
+    const [isSimulating, setIsSimulating] = useState(false);
+
+    useEffect(() =>
+    {
+        if (!isSimulating)
+        {
+            return;
+        }
+
+        const timerId = window.setInterval(() =>
+        {
+            setWatts(previous => previous + 100);
+        }, 1000);
+
+        return () => window.clearInterval(timerId);
+    }, [isSimulating]);
+
     return (
         <main>
             <h1>Power monitor</h1>
@@ -71,9 +88,8 @@ export default function App()
 
             <button onClick={() => setWatts(previous => previous + 100)}>Add 100 W</button>
             <button onClick={() => setWatts(0)}>Reset</button>
-            <button onClick={loadSampleReadings} disabled={isLoading}>
-                {isLoading ? 'Loading...' : 'Load sample readings'}
-            </button>
+            <button onClick={() => setIsSimulating(previous => !previous)}>{isSimulating ? 'Stop simulation' : 'Start simulation'}</button>
+            <button onClick={loadSampleReadings} disabled={isLoading}>{isLoading ? 'Loading...' : 'Load sample readings'}</button>
             {loadError && <p role="alert">{loadError}</p>}
             <br />
         </main>
