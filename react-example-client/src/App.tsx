@@ -8,6 +8,7 @@ type SavedReading =
     id: string;
     loadWatts: number;
     gridWatts: number;
+    note?: string;
 };
 
 const readingsStorageKey = 'power-monitor.saved-readings';
@@ -99,6 +100,19 @@ export default function App()
         setSavedReadings(previous => previous.filter(reading => reading.id !== id));
     }
 
+    function updateReadingNote(id: string, note: string)
+    {
+        setSavedReadings(previous => previous.map(reading =>
+        {
+            if (reading.id === id)
+            {
+                return { ...reading, note };
+            }
+
+            return reading;
+        }));
+    }
+
     return (
         <main>
             <h1>Power monitor</h1>
@@ -125,7 +139,10 @@ export default function App()
 
             <ul>
                 {savedReadings.map(reading => (
-                    <li id={reading.id} key={reading.id}>Load {reading.loadWatts} W, grid {reading.gridWatts} W<button onClick={() => removeReading(reading.id)}>Remove</button></li>
+                    <li id={reading.id} key={reading.id}>Load {reading.loadWatts} W, grid {reading.gridWatts} W
+                        <label>&nbsp;Note&nbsp;<input value={reading.note ?? ''} onChange={event => updateReadingNote(reading.id, event.currentTarget.value)} /></label>
+                        <button onClick={() => removeReading(reading.id)}>Remove</button>
+                    </li>
                 ))}
             </ul>
         </main>
