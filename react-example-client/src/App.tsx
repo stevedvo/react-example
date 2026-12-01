@@ -1,34 +1,6 @@
-import { useState } from 'react'
-
-type PowerReadingProps =
-{
-    label: string;
-    watts: number;
-}
-
-function PowerReading({ label, watts }: PowerReadingProps)
-{
-    return <p>{label}: {watts} W</p>;
-}
-
-type PowerSliderProps =
-{
-    id: string;
-    label: string;
-    watts: number;
-    onWattsChange: (watts: number) => void;
-};
-
-function PowerSlider({ id, label, watts, onWattsChange }: PowerSliderProps)
-{
-    return (
-        <div>
-            <label htmlFor={id}>{label}</label>
-            <input id={id} type="range" min={0} max={1000} step={50} value={watts} onChange={event => onWattsChange(event.currentTarget.valueAsNumber)}
-            />
-        </div>
-    );
-}
+import { useState } from 'react';
+import { PowerReading } from './PowerReading';
+import { PowerSlider } from './PowerSlider';
 
 export default function App()
 {

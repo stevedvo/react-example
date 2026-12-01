@@ -1,3 +1,7 @@
 <Solution>
   <Project Path="React Example.csproj" />
+  <Project Path="react-example-client/react-example-client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
 </Solution>
