@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useReducer } from 'react';
 import { PowerReading } from './PowerReading';
 import { PowerSlider } from './PowerSlider';
 import { useSimulatedLoad } from './useSimulatedLoad';
@@ -12,6 +13,46 @@ type SavedReading =
 };
 
 const readingsStorageKey = 'power-monitor.saved-readings';
+
+type ReadingAction =
+    | { type: 'add'; reading: SavedReading }
+    | { type: 'remove'; id: string }
+    | { type: 'updateNote'; id: string; note: string };
+
+function readingsReducer(readings: SavedReading[], action: ReadingAction): SavedReading[]
+{
+    switch (action.type)
+    {
+        case 'add':
+        {
+            return [...readings, action.reading];
+        }
+
+        case 'remove':
+        {
+            return readings.filter(reading => reading.id !== action.id);
+        }
+
+        case 'updateNote':
+        {
+            return readings.map(reading => reading.id === action.id ? { ...reading, note: action.note } : reading);
+        }
+    }
+}
+
+function readSavedReadings(): SavedReading[]
+{
+    try
+    {
+        const stored = localStorage.getItem(readingsStorageKey);
+        return stored === null ? [] : JSON.parse(stored);
+    }
+    catch
+    {
+        return [];
+    }
+
+}
 
 export default function App()
 {
@@ -65,18 +106,7 @@ export default function App()
         document.title = `${gridWatts == 0 ? `${importExport}` : `${importExport} ${Math.abs(gridWatts)} W`} | Power monitor`;
     }, [gridWatts, importExport]);
 
-    const [savedReadings, setSavedReadings] = useState<SavedReading[]>(() =>
-    {
-        try
-        {
-            const stored = localStorage.getItem(readingsStorageKey);
-            return stored === null ? [] : JSON.parse(stored);
-        }
-        catch
-        {
-            return [];
-        }
-    });
+    const [savedReadings, dispatchReading] = useReducer(readingsReducer, undefined, readSavedReadings);
 
     useEffect(() =>
     {
@@ -92,25 +122,17 @@ export default function App()
             gridWatts,
         };
 
-        setSavedReadings(previous => [...previous, reading]);
+        dispatchReading({ type: 'add', reading });
     }
 
     function removeReading(id: string)
     {
-        setSavedReadings(previous => previous.filter(reading => reading.id !== id));
+        dispatchReading({ type: 'remove', id });
     }
 
     function updateReadingNote(id: string, note: string)
     {
-        setSavedReadings(previous => previous.map(reading =>
-        {
-            if (reading.id === id)
-            {
-                return { ...reading, note };
-            }
-
-            return reading;
-        }));
+        dispatchReading({ type: 'updateNote', id, note });
     }
 
     return (
