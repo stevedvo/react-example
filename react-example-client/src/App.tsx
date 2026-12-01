@@ -10,6 +10,8 @@ type SavedReading =
     gridWatts: number;
 };
 
+const readingsStorageKey = 'power-monitor.saved-readings';
+
 export default function App()
 {
     const { watts, setWatts, isSimulating, toggleSimulation } = useSimulatedLoad(0);
@@ -62,7 +64,23 @@ export default function App()
         document.title = `${gridWatts == 0 ? `${importExport}` : `${importExport} ${Math.abs(gridWatts)} W`} | Power monitor`;
     }, [gridWatts, importExport]);
 
-    const [savedReadings, setSavedReadings] = useState<SavedReading[]>([]);
+    const [savedReadings, setSavedReadings] = useState<SavedReading[]>(() =>
+    {
+        try
+        {
+            const stored = localStorage.getItem(readingsStorageKey);
+            return stored === null ? [] : JSON.parse(stored);
+        }
+        catch
+        {
+            return [];
+        }
+    });
+
+    useEffect(() =>
+    {
+        localStorage.setItem(readingsStorageKey, JSON.stringify(savedReadings));
+    }, [savedReadings]);
 
     function saveReading()
     {
